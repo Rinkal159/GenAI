@@ -26,7 +26,7 @@ for _ in range(5):
         system_instruction=system_prompt,
         input="13 is 1. Am i right?"
     )
-    answers.append(res.output_text.strip())
+    answers.append(res.output_text.strip()) #type: ignore
     
 final_answer = Counter(answers).most_common(1)[0][0]
 print(final_answer)
