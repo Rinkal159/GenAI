@@ -1,3 +1,4 @@
 *.env
 *VI.py
 *.ipynb
+*uploads
