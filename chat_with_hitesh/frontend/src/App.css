@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Chrome, Edge, Safari */
+#chat-temperature::-webkit-inner-spin-button,
+#chat-temperature::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+#chat-temperature {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
