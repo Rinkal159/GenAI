@@ -2,3 +2,6 @@
 *VI.py
 *.ipynb
 *uploads
+*registry.json
+*__pycache__
+*__init__
