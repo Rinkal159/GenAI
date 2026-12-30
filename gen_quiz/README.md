@@ -1,38 +1,38 @@
-# GenQuiz
+# GenQuiz 🧠
 
-An AI-powered quiz generator. Enter a topic, pick a difficulty and the number of questions, and get a set of multiple-choice questions with answers and explanations.
-
-## Features
-
-- Difficulty filter: **easy**, **moderate** or **hard** (default: moderate)
-- Choose 1 to 30 questions (default: 10)
-- Four options (A–D) per question, shown with the correct answer and a short explanation
-- Difficulty badge on every question
-- Loading placeholders, cancel, retry and a 60-second request timeout
+An AI-powered quiz generator. Enter a topic, choose a difficulty and question count, and get multiple-choice questions with answers and explanations.
 
 ## Screenshots
 
 ### Home screen
 
-![GenQuiz home screen](screenshots/index.png)
+Type a topic, optionally choose **Easy**, **Moderate** or **Hard**, set the number of questions, and press the arrow button. Empty filters use the defaults of 10 moderate questions.
 
-Type a topic, optionally pick **Easy**, **Moderate** or **Hard**, set the number of questions and press the arrow button. If you leave the filters empty, you get 10 moderate questions.
+![GenQuiz home screen](screenshots/index.png)
 
 ### Generated quiz
 
-![GenQuiz quiz on Authors and Books](screenshots/chat.png)
+A quiz on “Authors and Books” using the default settings. The summary card shows the topic, question count and applied defaults. Each question card includes a difficulty badge, four options, the correct answer and an explanation. The input bar stays available so you can start another quiz.
 
-A quiz on "Authors and Books" with the default settings. The summary card shows the topic, question count and applied defaults. Each question card has a difficulty badge, four options, the correct answer and an explanation. The input bar stays at the bottom so you can start another quiz.
+![GenQuiz generated quiz](screenshots/chat.png)
+
+## Features
+
+- Difficulty filter: **easy**, **moderate** or **hard** (default: moderate).
+- Choose 1 to 30 questions (default: 10).
+- Four options (A–D) per question, with the correct answer and a short explanation.
+- Difficulty badge on every question.
+- Loading placeholders, cancel and retry controls, and a 60-second request timeout.
 
 ## Tech stack
 
-- **Frontend:** React 19, Vite, Tailwind CSS 3
-- **Backend:** Python, FastAPI, Pydantic
-- **AI:** OpenAI Responses API (`gpt-4o-mini`)
+**Frontend:** React 19, Vite, Tailwind CSS 3  
+**Backend:** Python, FastAPI, Pydantic  
+**Model:** `gpt-4o-mini` through the OpenAI Responses API
 
 ## Project structure
 
-```
+```text
 .
 ├── backend/
 │   ├── app.py                  # FastAPI app and CORS setup
@@ -40,57 +40,78 @@ A quiz on "Authors and Books" with the default settings. The summary card shows 
 │   ├── schemas/                # Request model
 │   ├── prompts/                # System prompt
 │   └── exception_handlers/     # Error responses
-├── src/                        # React app
 ├── screenshots/
+│   ├── index.png               # Home screen
+│   └── chat.png                # Generated quiz
+├── src/                        # React app
 ├── index.html
-└── package.json
+├── package.json
+└── README.md
 ```
 
-## Getting started
-
-### Prerequisites
+## Requirements
 
 - Node.js 20.19+ or 22.12+
-- Python 3.10+
+- Python 3.10 or newer
 - An [OpenAI API key](https://platform.openai.com/api-keys)
 
-### Backend
+## Setup and run
+
+### 1. Configure the backend
+
+From the project root, create a virtual environment and install the backend dependencies:
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+```
+
+Activate the environment:
+
+```bash
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
 pip install fastapi uvicorn openai python-dotenv
 ```
 
-Create `backend/.env`:
+Add your API key to `backend/.env`:
 
 ```env
-OPENAI_SECRET_KEY=your_api_key_here
+OPENAI_SECRET_KEY=your_openai_api_key
 ```
 
-Start the server:
+Start the API from the `backend` directory:
 
 ```bash
 uvicorn app:app --reload
 ```
 
-The API runs at `http://127.0.0.1:8000`, with interactive docs at `http://127.0.0.1:8000/docs`.
+The backend runs at `http://127.0.0.1:8000`. Interactive API docs are available at `http://127.0.0.1:8000/docs`.
 
-### Frontend
+### 2. Start the frontend
 
-From the project root, in a second terminal:
+Open a second terminal at the project root and run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open the local URL printed by Vite, typically `http://localhost:5173`.
 
 ## API
 
 ### `POST /quiz/`
+
+Example request:
 
 ```json
 {
@@ -104,7 +125,7 @@ Open `http://localhost:5173`.
 | --- | --- | --- | --- |
 | `topic` | string | Yes | Quiz topic or request |
 | `level` | string | No | `easy`, `moderate` or `hard` |
-| `count` | integer | No | Number of questions (up to 30) |
+| `count` | integer | No | Number of questions, up to 30 |
 | `prev_message_id` | string | No | Previous OpenAI response ID, for follow-ups |
 
 The response is a JSON-encoded string containing the quiz:
@@ -129,7 +150,7 @@ The response is a JSON-encoded string containing the quiz:
 }
 ```
 
-`status` can also be `needs_input` (topic missing or too vague) or `error` (not a quiz request).
+The status can also be `needs_input` when the topic is missing or too vague, or `error` when the request is not for a quiz.
 
 ## Scripts
 
