@@ -4,20 +4,30 @@ import os
 import json
 import requests
 
+from langfuse.openai import openai #type: ignore
+from langfuse import observe
+
+
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_SECRET_KEY"))
+client = openai.Client(api_key=os.getenv("OPENAI_API_KEY"))
 
-
+@observe
 def get_weather(city: str):
-    data = requests.get(
-        "https://api.weatherapi.com/v1/current.json",
-        params={"key": os.getenv("WEATHER_API_KEY"), "q": city},
-    ).json()
-    return f"{data["current"]["temp_c"]} deg"
+    print(f"🛠️ Tool called for {city} ")
+    url = f"https://wttr.in/{city}?format=%C+%t"
+    res = requests.get(url)
+    print(f"RES: {res.text}")
+    if res.status_code == 200:
+        return res.text
+    return "Something went wrong"
 
-def add(x, y):
-    return x + y
+@observe
+def add(values):
+    sum = 0
+    for value in values:
+        sum += int(value)
+    return sum
 
 
 available_tools = {
@@ -27,8 +37,8 @@ available_tools = {
     },
     "add": {
         "fn": add,
-        "desc": "Takes two numbers x and y as input and return sum of given input numbers."
-    }
+        "desc": "Takes numbers as array input and return sum of given input numbers.",
+    },
 }
 
 system_prompts_available_tools_list = {
@@ -46,7 +56,7 @@ Rules:
 2. Always perform one step at a time and wait for the next input
 3. Carefully examine the user query
 4. Check the previous conversation before selecting a tool.
-5. If the same query has already been successfully answered
+5. If the same query with same "City" has already been successfully answered
    and the previous result is still relevant, reuse that result.
 6. Do not call the same tool again with the same input
    unless the user explicitly requests fresh data.
@@ -77,15 +87,19 @@ Output: {{"step": "result", "content": "The current weather of Surat seems to be
 prev_response_id = None
 
 while True:
-    user_query = input("Query(type quit to exit) > ")
-    if (user_query.lower() == "quit"):
+    user_query = input(">> ")
+    if user_query.lower() in ("quit", "q"):
         break
-    
-    next_input = ([
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": user_query}
-    ]if prev_response_id is None else [{"role" : "user", "content": user_query}])
-    
+
+    next_input = (
+        [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_query},
+        ]
+        if prev_response_id is None
+        else [{"role": "user", "content": user_query}]
+    )
+
     while True:
         res = client.responses.create(
             model="gpt-4o-mini",
@@ -115,11 +129,12 @@ while True:
         elif step == "action":
             tool_name = parsed_output.get("function")
             tool_input = parsed_output.get("input")
+            print(f"TOOL_INPUT: ", tool_input)
 
             tool = available_tools.get(tool_name)
             if tool is None:
                 raise ValueError(f"Unknown tool: {tool_name}")
-            
+
             print("TOOL: ", tool)
 
             tool_result = tool["fn"](tool_input)
